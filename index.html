@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ammora Mini Exchange, Swap ETH dan tAMM di GIWA Sepolia</title>
+    <meta
+      name="description"
+      content="Exchange mini di GIWA Sepolia testnet yang dibangun dengan Ammora SDK (@ammora-protocol/sdk) untuk Ammora Builder Mission Season 2. Swap ETH testnet ke $tAMM lewat pool dan router resmi Ammora."
+    />
+    <script type="module" crossorigin src="./assets/index-iPCFwLrd.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D6ZdVuve.css">
+  </head>
+  <body>
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div class="brand-name">Ammora Mini Exchange</div>
+          <div class="brand-sub">Dibangun dengan Ammora SDK · GIWA Sepolia Testnet</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="net-badge"><span class="dot"></span>GIWA Sepolia · 91342</span>
+        <button id="connectBtn" class="btn btn-primary">Hubungkan Wallet</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card swap-card">
+        <div class="card-head">
+          <h1>Swap</h1>
+          <div class="slippage">
+            <span>Slippage</span>
+            <button class="slip" data-bps="50">0,5%</button>
+            <button class="slip active" data-bps="100">1%</button>
+            <button class="slip" data-bps="300">3%</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="amountIn">Kamu bayar</label>
+            <span class="balance" id="balanceIn">Saldo: -</span>
+          </div>
+          <div class="field-row">
+            <input id="amountIn" type="text" inputmode="decimal" placeholder="0,0" autocomplete="off" />
+            <div class="token-chip" id="tokenInChip">ETH</div>
+          </div>
+          <div class="quick">
+            <button data-pct="25">25%</button>
+            <button data-pct="50">50%</button>
+            <button data-pct="100">MAX</button>
+          </div>
+        </div>
+
+        <button id="flipBtn" class="flip" title="Tukar arah swap">⇅</button>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="amountOut">Kamu terima (perkiraan)</label>
+            <span class="balance" id="balanceOut">Saldo: -</span>
+          </div>
+          <div class="field-row">
+            <input id="amountOut" type="text" placeholder="0,0" readonly />
+            <div class="token-chip alt" id="tokenOutChip">tAMM</div>
+          </div>
+        </div>
+
+        <div class="quote-box" id="quoteBox">
+          <div class="quote-row"><span>Nilai tukar</span><strong id="qRate">-</strong></div>
+          <div class="quote-row"><span>Minimum diterima</span><strong id="qMin">-</strong></div>
+          <div class="quote-row"><span>Biaya pool</span><strong id="qFee">-</strong></div>
+          <div class="quote-row"><span>Rute</span><strong>ETH → Pool Ammora → tAMM</strong></div>
+        </div>
+
+        <button id="swapBtn" class="btn btn-swap" disabled>Hubungkan wallet dulu</button>
+        <p class="status" id="status"></p>
+      </section>
+
+      <aside class="side">
+        <section class="card">
+          <h2>Pool Ammora (on-chain)</h2>
+          <div class="kv"><span>Pasangan</span><strong>tAMM / WETH</strong></div>
+          <div class="kv"><span>Reserve tAMM</span><strong id="pBase">memuat…</strong></div>
+          <div class="kv"><span>Reserve WETH</span><strong id="pQuote">memuat…</strong></div>
+          <div class="kv"><span>Biaya pool saat ini</span><strong id="pFee">memuat…</strong></div>
+          <div class="kv"><span>Harga spot</span><strong id="pPrice">memuat…</strong></div>
+          <p class="note">Semua angka di panel ini dibaca langsung dari kontrak pool Ammora di GIWA Sepolia lewat RPC publik, tanpa indexer.</p>
+        </section>
+
+        <section class="card">
+          <h2>Kontrak yang dipakai</h2>
+          <div class="addr">
+            <span>Native Router (Ammora)</span>
+            <a id="aRouter" target="_blank" rel="noopener">0x4FC9…C496</a>
+          </div>
+          <div class="addr">
+            <span>Pool tAMM/WETH (ARL Compounding)</span>
+            <a id="aPool" target="_blank" rel="noopener">0x1EF9…BCf8</a>
+          </div>
+          <div class="addr">
+            <span>Token $tAMM</span>
+            <a id="aTamm" target="_blank" rel="noopener">0x10B3…8B06</a>
+          </div>
+          <div class="addr">
+            <span>WETH GIWA Sepolia</span>
+            <a id="aWeth" target="_blank" rel="noopener">0x4200…0006</a>
+          </div>
+          <p class="note">
+            ABI router dan pool berasal dari paket resmi
+            <code>@ammora-protocol/sdk</code> (<code>ammoraV3NativeRouterAbi</code> dan
+            <code>ammCompoundingPoolV3Abi</code>), dan alamat WETH diambil dari katalog
+            deployment resmi SDK untuk chain 91342. Alamat router dan pool sama dengan
+            yang dipakai halaman Swap di ammora.org.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>Tentang build ini</h2>
+          <p class="note">
+            Halaman ini dibuat untuk <strong>Ammora Builder Mission (Season 2)</strong>:
+            sebuah exchange mini yang benar-benar berfungsi di testnet. Quote dibaca
+            dari fungsi <code>quoteExactIn</code> milik pool, dan swap dieksekusi lewat
+            fungsi <code>swapPoolExactInNative</code> /
+            <code>swapPoolExactInForNative</code> milik native router Ammora, persis
+            jalur yang dipakai situs resmi Ammora. Hanya testnet, tidak ada dana asli.
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      Ammora Mini Exchange · GIWA Sepolia Testnet (chain ID 91342) · Bukan afiliasi resmi tim Ammora, dibangun untuk Builder Mission Season 2.
+    </footer>
+
+  </body>
+</html>
